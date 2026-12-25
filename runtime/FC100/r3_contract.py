@@ -53,6 +53,15 @@ def validate_public(rows):
 def verify_checkpoint(root,name):
  assert name in EPOCHS
  p=Path(root)/'checkpoints'/name;m=read(p/'STAGE2.json')
+ pins=read(Path(root)/'params.json')
+ if 'kd_manifest' in pins:
+  assert m['epoch']==1 and m['step']==78 and m['arm']=='R3' and not m['partial']
+  assert all(m[k]==pins[k] for k in ('parent','kd_manifest','reader_sha','model'))
+  assert sha(Path(root)/'reader.pt')==pins['reader_sha']
+  assert sha(p/'stage2/adapter_model.safetensors')==m['weights_sha']
+  assert sha(p/'stage2/adapter_config.json')==m['config_sha']
+  assert m['model']==BASE+':'+m['weights_sha']+':'+m['config_sha']
+  return m
  assert m['epoch']==int(name[5:]) and m['step']==78*m['epoch'] and m['parent']==PARENT
  assert m['weights_sha']==WEIGHTS[name] and m['config_sha']==CONFIG and m['model']==BASE+':'+WEIGHTS[name]+':'+CONFIG
  assert sha(p/'stage2/adapter_model.safetensors')==WEIGHTS[name] and sha(p/'stage2/adapter_config.json')==CONFIG

@@ -1,4 +1,13 @@
-# Reader E1 lineage
+# Fresh training inputs
+
+Use pipeline.py with pipeline-data.zip from pipeline-v2. The package contains encoded train and validation data for both stages, S1 data statistics, the KD schedule and state probes. It contains no trained parameters or teacher predictions. Its digest is pinned in pipeline-data.sha256. The pipeline starts at S1 training from prepared examples.
+
+Supply FC100.zip with model/events.json, model/public.sha256 and scorer/oracle.json. The generator reconstructs public inputs from the event recipe with the pinned tokenizer. The expected digest covers the canonical public JSON. Use 100 unique cases with ten feasible updates each and 50 cases per GPU. The evaluator never receives the oracle. The FC archive digest is recorded for each run. To test the schema with historical data, use `gh release download reader-e1-v1 -D assets -p FC100.zip`.
+
+fresh_kd.py sets the parent from the newly trained S1 checkpoint and limits the student loop to epoch one. The original batch schedule remains intact. Teacher preparation and training use the same code and parent. The evaluator checks the new adapter, reader, parent and manifest against the exported run metadata. The archived reproduce.py commands remain separate.
+
+## Historical Reader E1 lineage
+
 
 The evaluation notebook plancarry_r3_p0_e123_audit names [dominhtung1/plancarry-s2-kd-v2-r3](https://www.kaggle.com/code/dominhtung1/plancarry-s2-kd-v2-r3) (153161131) as its source. The R3 epoch 1 adapter and reader match the evaluation copies byte for byte. [Protocol](PROTOCOL.md) lists both digests.
 
@@ -13,8 +22,8 @@ The evaluation notebook plancarry_r3_p0_e123_audit names [dominhtung1/plancarry-
 
 [Archive digests](assets.json) are checked before extraction. Preparation checks [KD source hashes](training/kd/source_hashes.json), the training schedule, parent, targets and epoch 1 metadata (step 78). The original train_s2.py SHA-256 is 751be45506ca2a4dffe3ef2554c87bdd85bc2d6356ecea566c802b054abbd6be. The S1 E6 adapter SHA-256 is 48f53237f4e1cc6b5a4aeb186b9127f5c2d35a8b73ebeeda10f7030466f7e045.
 
-## Execution
+## Environment and historical replay
 
 Use the Kaggle CUDA environment with PyTorch 2.11.0+cu130 and install requirements.txt. Model acquisition needs access to Qwen/Qwen2.5-7B-Instruct at revision a09a35458c702b33eeacc393d103063234e8bc28. Use tokenizer.json from that revision. The generator rebuilds public.json from the fixed event schedule and verifies its exact digest. The evaluator reads a verified copy. Only scoring needs the oracle.
 
-Stage 1 trains from the packaged data. KD uses the archived S1 E6 weights and cached teacher outputs. FC100 uses the released Reader E1. These commands replay each stage independently. Fresh weights are never substituted automatically because the downstream manifests pin their inputs. Retraining may produce numerical differences. This release starts from prepared training examples, cached supervision and fixed scenarios. It does not recreate the upstream teacher run or sample new scenarios.
+In reproduce.py, Stage 1 trains from the packaged data. KD uses the archived S1 E6 weights and cached teacher outputs. FC100 uses the released Reader E1. These commands replay each stage independently. Fresh weights are never substituted automatically because the downstream manifests pin their inputs. Retraining may produce numerical differences. This release starts from prepared training examples, cached supervision and fixed scenarios. It does not recreate the upstream teacher run or sample new scenarios.
