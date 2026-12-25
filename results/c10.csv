@@ -1,0 +1,9 @@
+suite,method,ok,native,semantic,false_inf
+FC100,KV,992,344,99,13
+FC100,Reencode,965,376,101,29
+FC100,PiP,673,157,67,328
+FC100,PiP-P0,392,137,62,11
+Original100,KV,992,294,106,8
+Original100,Reencode,943,319,116,38
+Original100,PiP,672,146,107,290
+Original100,PiP-P0,393,129,66,14
