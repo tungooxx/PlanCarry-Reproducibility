@@ -4,3 +4,7 @@ __pycache__/
 *.safetensors
 private/
 *.jsonl
+assets/
+work/
+replay/
+*.zip

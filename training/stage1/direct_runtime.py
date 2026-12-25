@@ -94,9 +94,7 @@ def advance(model,s,ids,positions=None,last_only=False):
     k=torch.arange(n+q,device=dev)
     a=torch.zeros((1,1,q,n+q),device=dev,dtype=dtype).masked_fill((k[None,:]>physical[:,None])[None,None],torch.finfo(dtype).min)
     c=s.cache if s.cache is not None else DynamicCache()
-    from reader import route,enabled
-    with route(enabled.get() or n<s.next_pos):
-        z=model(input_ids=torch.tensor([ids],device=dev,dtype=torch.long),
+    z=model(input_ids=torch.tensor([ids],device=dev,dtype=torch.long),
             position_ids=torch.tensor([p],device=dev,dtype=torch.long),
             cache_position=physical,attention_mask=a,past_key_values=c,use_cache=True,
             logits_to_keep=1 if last_only else 0,return_dict=True)

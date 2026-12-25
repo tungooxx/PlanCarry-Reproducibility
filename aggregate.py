@@ -1,4 +1,4 @@
-"""Aggregate one scored C10 JSON array per shard, including blocked steps."""
+"""Aggregate scored C10 records, including blocked steps."""
 import json
 from collections import defaultdict
 from pathlib import Path

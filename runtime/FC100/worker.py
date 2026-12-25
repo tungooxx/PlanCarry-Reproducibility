@@ -24,7 +24,7 @@ m.requires_grad_(False).eval()
 print('FROZEN_KD',tag,b,ph,mid,flush=True)
 tmp=Path('/kaggle/temp/prr3_p0')/tag/str(b);tmp.mkdir(parents=True,exist_ok=True)
 U=read('public.json')
-assert b==0 and len(U)==76 and all(v["batch"]==0 for v in U.values())
+assert b==0 and len(U)==100 and all(v["batch"]==0 for v in U.values())
 cases=cases_for(U,b,int(tag))
 assert len(cases)==sizes[b]
 if ph:

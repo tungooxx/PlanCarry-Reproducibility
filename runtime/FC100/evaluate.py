@@ -14,7 +14,7 @@ def validate_phase(B,u,i,ph,pid,nonces,expected_steps,model=None):
  assert (r['tag'],r['batch'],r['phase'],r['pid'])==(str(i),0,ph,pid)
  assert model is None or r['model']==model
  assert r['nonce'] not in nonces;nonces.add(r['nonce'])
- cases={k for k,v in u.items() if v['shard']==i};assert len(cases)==12 and set(r['data'])==set(b['banks'])==cases
+ cases={k for k,v in u.items() if v['shard']==i};assert len(cases)==50 and set(r['data'])==set(b['banks'])==cases
  prior=rd(O/f'bank0_{ph-1}.json') if ph else None
  if ph:
   assert prior['pid']!=r['pid'] and prior['nonce']!=r['nonce'] and prior['model']==r['model']
@@ -39,7 +39,7 @@ def validate_phase(B,u,i,ph,pid,nonces,expected_steps,model=None):
  return r['model'],{str(p.relative_to(B)):sha(p) for p in (rp,bp)}
 
 def run():
- B=Path.cwd();u=rd(B/'public.json');assert len(u)==24
+ B=Path.cwd();u=rd(B/'public.json');assert len(u)==100
  env={**os.environ,'HF_HUB_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','OMP_NUM_THREADS':'2','PYTHONUNBUFFERED':'1','PC_E1_REBUILD':'0'}
  ledger={};nonces=set();model=None
  for ph in range(4):
@@ -54,8 +54,8 @@ def run():
   for i in range(2):
    model,h=validate_phase(B,u,i,ph,ps[i].pid,nonces,10 if ph==0 else 1,model);ledger.update(h)
   (B/'LEDGER.json').write_text(json.dumps(ledger))
-  print('FC24_PHASE_DONE',B.name,ph,flush=True)
+  print('FC100_PHASE_DONE',B.name,ph,flush=True)
  assert len(ledger)==16 and len(nonces)==8
- (B/'DONE.json').write_text(json.dumps(dict(tasks=24,arms=sorted(ARMS),new_slots=48+24*13*len(ARMS),model=model,ledger=sha(B/'LEDGER.json'),public_sha=sha(B/'public.json'),protocol='Original_FC24')))
- print('FC24_EVAL_COMPLETE',B.name,flush=True)
+ (B/'DONE.json').write_text(json.dumps(dict(tasks=100,arms=sorted(ARMS),new_slots=200+100*13*len(ARMS),model=model,ledger=sha(B/'LEDGER.json'),public_sha=sha(B/'public.json'),protocol='FC100')))
+ print('FC100_EVAL_COMPLETE',B.name,flush=True)
 if __name__=='__main__':run()

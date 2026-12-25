@@ -1,6 +1,6 @@
 from retention import select,trim
 arms=['PLAN','REENCODE','BOUNDED']
-sizes=[12]
+sizes=[50]
 def depths(ph):
  assert ph in (0,1,2,3)
  return list(range(1,11)) if ph==0 else [ph]
