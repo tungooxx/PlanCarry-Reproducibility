@@ -10,11 +10,27 @@ Python 3.10+ and the standard library are sufficient. Run these commands at the 
 
 ```sh
 python -m unittest -v
+python verify.py
 python report.py > reproduced.md
 git diff --no-index RESULTS.md reproduced.md
 ```
 
-An empty diff means the published counts produce the same tables. The CSVs transcribe the project’s Reader E1 audit. This snapshot supports aggregate verification only. The original training and inference programs, scenario inputs, raw predictions, validity scorer and model weights are absent. Independent model reproduction remains pending.
+The offline check covers 8,000 scheduled revision slots and 1,188 paired decisions. It rejects missing case IDs, duplicate observations, inconsistent flags and mismatches with the reference counts. It reports trajectory completion separately from call availability.
+
+| Reader E1 | FC100 TCR | Original100 TCR |
+|---|---:|---:|
+| Contextual KV | 99% | 99% |
+| Reencode | 90% | 84% |
+| Bounded PiP | 0% | 0% |
+| PiP with P0 | 0% | 0% |
+
+A completed trajectory returned an output at all ten steps. Completion alone says nothing about plan validity.
+
+## Source and data
+
+[Artifact guide](ARTIFACTS.md) · [FC24](runtime/fc24) · [FC76](runtime/fc76) · [Scoring](scoring) · [Training sources](training)
+
+The included decisions and score flags support independent aggregation. Full generation and training require private inputs and model artifacts. The offline checks run without GPU access.
 
 ## Check scored trajectories
 
