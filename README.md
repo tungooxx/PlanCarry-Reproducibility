@@ -38,19 +38,6 @@ Each update resumes from saved state in a fresh process. TCR requires outputs at
 | Joint E1 | Reencode | 97% | 99.0% | 50.0% | 23.3% | 26 |
 | Joint E1 | Bounded PiP | 100% | 100.0% | 34.7% | 19.0% | 153 |
 
-## Reader E1 · Matched D2 feasibility
-
-Each of 99 histories has a feasible and an infeasible variant under three wordings. A positive prediction means INFEASIBLE. Equal rates for contextual K/V give 50% balanced accuracy, so high completion alone does not establish prompt robustness.
-
-| Method | False positives | True positives | Balanced accuracy |
-|---|---:|---:|---:|
-| Contextual K/V | 28/297 | 28/297 | 50.00% |
-| Reencode | 110/297 | 121/297 | 51.85% |
-| Bounded PiP | 261/297 | 283/297 | 53.70% |
-
-[Scenario-level flags](results/fc100.csv) · [Additional Reader diagnostics](RESULTS.md) · [Protocol](PROTOCOL.md)
-
-Run `python fc_tables.py` to regenerate these tables from the scored records.
 
 ## Train and evaluate in one command
 
