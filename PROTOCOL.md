@@ -24,3 +24,13 @@ KV retains selected contextual keys and values. Reencode recomputes the cache fr
 Exclude the one FC100 trajectory already reporting infeasibility at D1. Hold the other 99 histories fixed, vary closing time across the feasibility boundary and use three wordings per condition. INFEASIBLE is the positive prediction. Balanced accuracy averages specificity and sensitivity. Wordings share histories and are dependent observations. Ten pairs also change update direction. This diagnostic only tests closing-time changes.
 
 The [paired records](results/paired.csv) cover Reader E1. Batched continuation after the first generated token can introduce numerical variation in later tokens.
+
+## Checkpoint and reference comparisons
+
+The 24-scenario comparison uses the same IDs as results/base_matched.csv. Qwen runs include contextual K/V, Reencode and Bounded PiP. Llama 3.1 8B Instruct runs include the first two methods. The three restart revisions form a separate trajectory from the ten continuous revisions. Each bit string in results/supplement.csv follows increasing revision depth. Qwen Reader, Writer and Joint E1 rows come from results/fc100.csv filtered by case ID.
+
+The three FC100 references use the archived Qwen Reader E1 initial plans. Full History keeps the running transcript. PiP Original rebuilds its prompt from the first plan, latest plan and observation history. Both allow inputs beyond the 1,024-token planning budget. Self-Summary uses a separate summary generation capped at 160 tokens before rebuilding the active context. Its 97 summary-generation failures count as unavailable along with all subsequent blocked steps. These are protocol outcomes, not infrastructure failures.
+
+For unchanged prefixes, the evaluation reused earlier outputs after matching initial plan token IDs and the public input through the corresponding update. Full History and PiP Original each reused 594 steps. Self-Summary reused 186 successful steps and 81 summary failures. The remaining 16 summary failures occurred on the new run. All scored rows use FC100 constraints. Blocked steps remain in the denominator.
+
+The comparison script reconstructs tables from scored records. The training pipeline targets Qwen Reader E1. The additional checkpoints and reference runs are reported from archived evaluations. The 24-case subset overlaps FC100 and should not be counted as independent replication.

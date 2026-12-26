@@ -2,7 +2,7 @@
 
 PlanCarry retains selected contextual keys and values across successive plan revisions. We evaluate how often the model can continue responding within a fixed context budget and how often its schedules satisfy the updated constraints.
 
-The full FC100 tables summarize archived evaluations of Reader, Writer and Joint at epoch 1 on the same 100 NaturalPlan scenarios. See the [evaluation protocol](PROTOCOL.md) and [FC100 construction](ARTIFACTS.md#fc100-construction).
+FC100 covers 100 NaturalPlan scenarios. The checkpoint and Base comparisons use a shared 24-scenario subset. Scores below come from completed runs. See the [evaluation protocol](PROTOCOL.md) and [FC100 construction](ARTIFACTS.md#fc100-construction).
 
 <a id="fc100--continuous-revision-c10"></a>
 
@@ -23,6 +23,87 @@ FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Tr
 | Joint E1 | Bounded PiP | 0% | 67.2% | 17.2% | 6.6% | 339 |
 
 With Reader E1, contextual K/V completed nine more trajectories than Reencode. Reencode passed 32 more Native checks and two more Semantic checks across the 1,000 updates.
+
+## FC100 · Reader E1 references — 100 scenarios · 1,000 steps per row
+
+| Method | Context policy | TCR | Available steps | Native accuracy | Semantic accuracy | False INFEASIBLE |
+|---|---|---:|---:|---:|---:|---:|
+| PlanCarry (contextual K/V) | 1,024 | 99% | 992/1000 | 34.4% | 9.9% | 13 |
+| PlanCarry (Reencode) | 1,024 | 90% | 965/1000 | 37.6% | 10.1% | 29 |
+| Bounded PiP | 1,024 | 0% | 673/1000 | 15.7% | 6.7% | 328 |
+| Self-Summary | 1,024 active | 3% | 238/1000 | 9.2% | 5.3% | 8 |
+| Full History | Uncapped by 1,024 | 100% | 1000/1000 | 41.7% | 9.3% | 10 |
+| PiP Original | Uncapped by 1,024 | 100% | 1000/1000 | 33.3% | 7.4% | 39 |
+
+All rows share initial plans and observations. Full History passed 73 more Native checks than contextual K/V. Contextual K/V passed six more Semantic checks. Aggregating Semantic passes by scenario gives 16 wins, 16 losses and 68 ties for contextual K/V against Full History.
+
+Self-Summary stopped in 97 scenarios because summary generation did not finish. Its 1,024-token limit applies to the active planning context. The summary writer uses a separate generation pass. Blocked updates remain in the denominator.
+
+### Paired Semantic accuracy differences · Reader E1
+
+Differences are contextual K/V minus each reference in percentage points. The exploratory 95% percentile intervals resample 100 entire scenarios with replacement 10,000 times. The three comparisons are unadjusted.
+
+| Reference | Difference (pp) | 95% interval (pp) |
+|---|---:|---:|
+| Full History | +0.6 | [-2.9, +4.3] |
+| PiP Original | +2.5 | [-0.5, +5.5] |
+| Self-Summary | +4.6 | [+1.7, +7.9] |
+
+## Checkpoint comparison · 24 shared scenarios · 240 C10 and 72 R3 steps per row
+
+Each checkpoint uses the same 24 tasks from FC100. C10 measures ten continuous revisions. R3 measures three revisions with process restarts. TCR columns give completed trajectories out of 24. All accuracy columns include blocked steps. This subset was used during development.
+
+| Backbone | Checkpoint | C10 TCR | C10 Native | C10 Semantic | R3 TCR | R3 Native | R3 Semantic |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Qwen2.5 7B | S1 | 20/24 | 30.4% | 12.5% | 20/24 | 34.7% | 11.1% |
+| Qwen2.5 7B | Reader E1 | 24/24 | 27.5% | 16.7% | 24/24 | 30.6% | 8.3% |
+| Qwen2.5 7B | Reader E2 | 22/24 | 25.4% | 14.2% | 24/24 | 29.2% | 6.9% |
+| Qwen2.5 7B | Reader E3 | 19/24 | 31.2% | 16.7% | 24/24 | 37.5% | 12.5% |
+| Qwen2.5 7B | Writer E1 | 24/24 | 33.3% | 13.8% | 24/24 | 34.7% | 13.9% |
+| Qwen2.5 7B | Writer E2 | 23/24 | 30.4% | 11.2% | 23/24 | 27.8% | 11.1% |
+| Qwen2.5 7B | Writer E3 | 19/24 | 30.0% | 10.8% | 22/24 | 25.0% | 4.2% |
+| Qwen2.5 7B | Joint E1 | 24/24 | 33.3% | 13.8% | 24/24 | 38.9% | 16.7% |
+| Qwen2.5 7B | Joint E2 | 23/24 | 31.7% | 11.2% | 23/24 | 34.7% | 9.7% |
+| Qwen2.5 7B | Joint E3 | 18/24 | 31.2% | 10.8% | 22/24 | 27.8% | 5.6% |
+| Llama 3.1 8B | Reader E1 | 24/24 | 32.5% | 11.2% | 24/24 | 26.4% | 16.7% |
+| Llama 3.1 8B | Writer E1 | 24/24 | 27.5% | 5.8% | 24/24 | 20.8% | 6.9% |
+| Llama 3.1 8B | Joint E1 | 24/24 | 25.8% | 5.8% | 24/24 | 20.8% | 6.9% |
+
+The table above uses contextual K/V. Qwen Reader E1 and E3 each passed 40 of 240 C10 Semantic checks. Reader E1 completed 24 trajectories versus 19 for E3. Llama Reader E1 passed 27 checks versus 14 each for Writer and Joint.
+
+<details><summary>Matched Reencode and Bounded PiP results on the same 24 scenarios</summary>
+
+| Backbone | Checkpoint | Method | C10 TCR | C10 Native | C10 Semantic | R3 TCR | R3 Native | R3 Semantic |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Qwen2.5 7B | S1 | Reencode | 12/24 | 22.1% | 5.8% | 19/24 | 36.1% | 15.3% |
+| Qwen2.5 7B | S1 | Bounded PiP | 0/24 | 8.3% | 3.3% | 24/24 | 11.1% | 0.0% |
+| Qwen2.5 7B | Reader E1 | Reencode | 20/24 | 29.2% | 12.9% | 24/24 | 41.7% | 11.1% |
+| Qwen2.5 7B | Reader E1 | Bounded PiP | 0/24 | 14.2% | 5.8% | 24/24 | 31.9% | 11.1% |
+| Qwen2.5 7B | Reader E2 | Reencode | 19/24 | 27.9% | 13.3% | 23/24 | 38.9% | 9.7% |
+| Qwen2.5 7B | Reader E2 | Bounded PiP | 0/24 | 12.5% | 5.8% | 24/24 | 33.3% | 11.1% |
+| Qwen2.5 7B | Reader E3 | Reencode | 15/24 | 30.4% | 12.5% | 22/24 | 40.3% | 9.7% |
+| Qwen2.5 7B | Reader E3 | Bounded PiP | 0/24 | 16.2% | 6.2% | 24/24 | 36.1% | 11.1% |
+| Qwen2.5 7B | Writer E1 | Reencode | 20/24 | 41.7% | 14.6% | 24/24 | 45.8% | 19.4% |
+| Qwen2.5 7B | Writer E1 | Bounded PiP | 0/24 | 17.5% | 6.7% | 24/24 | 34.7% | 11.1% |
+| Qwen2.5 7B | Writer E2 | Reencode | 20/24 | 32.9% | 7.1% | 23/24 | 43.1% | 15.3% |
+| Qwen2.5 7B | Writer E2 | Bounded PiP | 0/24 | 15.4% | 5.8% | 24/24 | 36.1% | 13.9% |
+| Qwen2.5 7B | Writer E3 | Reencode | 16/24 | 25.0% | 7.9% | 20/24 | 36.1% | 8.3% |
+| Qwen2.5 7B | Writer E3 | Bounded PiP | 0/24 | 13.8% | 3.3% | 24/24 | 36.1% | 9.7% |
+| Qwen2.5 7B | Joint E1 | Reencode | 20/24 | 40.8% | 14.2% | 24/24 | 47.2% | 19.4% |
+| Qwen2.5 7B | Joint E1 | Bounded PiP | 0/24 | 17.5% | 7.5% | 24/24 | 34.7% | 12.5% |
+| Qwen2.5 7B | Joint E2 | Reencode | 19/24 | 30.4% | 7.1% | 22/24 | 43.1% | 15.3% |
+| Qwen2.5 7B | Joint E2 | Bounded PiP | 0/24 | 15.4% | 5.8% | 24/24 | 36.1% | 12.5% |
+| Qwen2.5 7B | Joint E3 | Reencode | 17/24 | 26.7% | 7.9% | 19/24 | 37.5% | 9.7% |
+| Qwen2.5 7B | Joint E3 | Bounded PiP | 0/24 | 13.8% | 3.3% | 24/24 | 34.7% | 9.7% |
+| Llama 3.1 8B | Reader E1 | Reencode | 24/24 | 32.1% | 8.3% | 24/24 | 26.4% | 15.3% |
+| Llama 3.1 8B | Writer E1 | Reencode | 24/24 | 24.6% | 3.8% | 24/24 | 18.1% | 5.6% |
+| Llama 3.1 8B | Joint E1 | Reencode | 24/24 | 22.9% | 3.8% | 24/24 | 18.1% | 5.6% |
+
+Llama runs evaluated contextual K/V and Reencode only.
+
+</details>
+
+[Scored records](results/supplement.csv) · [Evaluation details](PROTOCOL.md#checkpoint-and-reference-comparisons) · Regenerate these comparisons with `python comparison.py`.
 
 <a id="base-vs-plancarry--matched-c10-comparison"></a>
 
