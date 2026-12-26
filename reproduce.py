@@ -1,4 +1,4 @@
-"""Prepare private release assets, run the frozen FC100 protocol and score outputs."""
+"""Prepare archived release assets, run the frozen FC100 protocol and score outputs."""
 import argparse, hashlib, json, os, shutil, subprocess, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent

@@ -8,7 +8,7 @@ Use pipeline.py with pipeline-data.zip from pipeline-v2. The package contains en
 
 The generator reconstructs the original trajectory before repair. It reverses the initial opening shift in six cases. For each of 73 infeasible scored updates, it selects a feasible intermediate value and adjusts the following delta to recover the original next state. The ranking prefers small changes, preserves directions where possible and breaks ties deterministically. All 927 originally feasible scored states are retained. The initial event and subsequent changes are rendered from consecutive states.
 
-The repair ranking comes from the Research OS feasible builder dated 2026-12-21. The later 100-case audit manifest and Reader E1 runtime establish the final protocol. The prompts keep the original INFEASIBLE option. [Source digests](dataset/provenance.json) identify the archived inputs. The generator verifies canonical SHA-256 digests for both the public token IDs and the separate oracle before training. Only public.json is copied to the evaluator.
+The [generator](dataset/fc100.py) ranks candidate repairs by update magnitude, direction and distance from the original state. The prompts keep the original INFEASIBLE option. [Source digests](dataset/provenance.json) identify the archived inputs. The generator verifies canonical SHA-256 digests for both the public token IDs and the separate oracle before training. Only public.json is copied to the evaluator.
 
 ## Training handoff
 
@@ -32,6 +32,6 @@ The evaluation notebook plancarry_r3_p0_e123_audit names [dominhtung1/plancarry-
 
 ## Environment and historical replay
 
-Use the Kaggle CUDA environment with PyTorch 2.11.0+cu130 and install requirements.txt. Model acquisition needs access to Qwen/Qwen2.5-7B-Instruct at revision a09a35458c702b33eeacc393d103063234e8bc28. Use tokenizer.json from that revision. The generator rebuilds public.json from the fixed event schedule and verifies its exact digest. The evaluator reads a verified copy. Only scoring needs the oracle.
+Use the Kaggle CUDA environment with PyTorch 2.11.0+cu130 and install requirements.txt. Model acquisition needs access to Qwen/Qwen2.5-7B-Instruct at revision a09a35458c702b33eeacc393d103063234e8bc28. Use tokenizer.json from that revision. The generator rebuilds public.json from the fixed event schedule and verifies its exact digest. The evaluator reads a verified copy. The pipeline checks the oracle during dataset preparation and uses it for scoring. Model inference reads only the public task inputs.
 
-In reproduce.py, Stage 1 trains from the packaged data. KD uses the archived S1 E6 weights and cached teacher outputs. FC100 uses the released Reader E1. These commands replay each stage independently. Fresh weights are never substituted automatically because the downstream manifests pin their inputs. Retraining may produce numerical differences. This release starts from prepared training examples, cached supervision and fixed scenarios. It does not recreate the upstream teacher run or sample new scenarios.
+In reproduce.py, Stage 1 trains from the packaged data. KD uses the archived S1 E6 weights and cached teacher outputs. FC100 uses the released Reader E1. These commands replay each stage independently. Fresh weights are never substituted automatically because the downstream manifests pin their inputs. Retraining may produce numerical differences. Use `pipeline.py` to regenerate teacher targets from the newly trained adapter and evaluate the resulting Reader on the fixed FC100 benchmark.

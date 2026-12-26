@@ -20,11 +20,11 @@ def tables():
         if phase=='C':
             yield '## FC100 · Continuous revision (C10)'
             yield ''
-            yield 'Each method receives ten updates per scenario under a 1,024-token budget. Trajectory completion rate (TCR) counts scenarios with an output at every update. Availability and both accuracy measures use all 1,000 scheduled steps, including blocked steps. All targets are feasible.'
+            yield 'FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Trajectory completion rate (TCR) is the percentage of scenarios with a terminated, nonempty response at every update. An incorrect response, including INFEASIBLE, counts toward completion. Availability and both accuracy measures use all 1,000 scheduled steps, including blocked steps.'
         else:
             yield '## FC100 · Recovery (R3)'
             yield ''
-            yield 'Each update resumes from saved state in a fresh process. TCR requires outputs at all three updates. Step metrics use all 300 scheduled updates per row.'
+            yield 'Each update resumes from saved state in a fresh process. TCR uses the same completion rule over three updates. Step metrics use all 300 scheduled updates per row.'
         yield ''
         yield '| Checkpoint | Method | TCR | Available steps | Native accuracy | Semantic accuracy | False INFEASIBLE |'
         yield '|---|---|---:|---:|---:|---:|---:|'
@@ -37,11 +37,11 @@ def tables():
                 yield f'| {arm} E1 | {label} | {tcr}% | {ok/(100*n):.1%} | {native/(100*n):.1%} | {semantic/(100*n):.1%} | {fi} |'
         yield ''
         if phase=='C':
-            yield 'Reader E1 completed 99 trajectories with contextual K/V and 90 with the Reencode ablation. Reencode passed 32 more Native checks and two more Semantic checks. Completion measures continuity independently of plan validity.'
+            yield 'With Reader E1, contextual K/V completed nine more trajectories than Reencode. Reencode passed 32 more Native checks and two more Semantic checks across the 1,000 updates.'
             yield ''
     yield '## Reader E1 · Matched D2 feasibility'
     yield ''
-    yield 'Each of 99 histories has a feasible and an infeasible variant under three wordings. A positive prediction means INFEASIBLE. Equal rates for contextual K/V give 50% balanced accuracy, so high completion alone does not establish prompt robustness.'
+    yield 'Each of 99 histories has a feasible and an infeasible variant under three wordings. A positive prediction means INFEASIBLE. Balanced accuracy averages sensitivity and specificity across the two conditions.'
     yield ''
     yield '| Method | False positives | True positives | Balanced accuracy |'
     yield '|---|---:|---:|---:|'

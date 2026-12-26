@@ -1,12 +1,12 @@
 # PlanCarry
 
-Can a planning model keep revising a plan through ten updates within a 1,024-token budget? PlanCarry retains contextual keys and values across updates. We measure continuity first and report plan accuracy alongside it.
+PlanCarry retains selected contextual keys and values across successive plan revisions. We evaluate how often the model can continue responding within a fixed context budget and how often its schedules satisfy the updated constraints.
 
-FC100 contains 100 distinct scenarios. The tables report completed E1 evaluations on the same cases. The training pipeline below reproduces the Reader configuration. Writer and Joint results come from archived runs.
+The tables summarize archived evaluations of Reader, Writer and Joint at epoch 1 on the same 100 NaturalPlan scenarios. See the [evaluation protocol](PROTOCOL.md) and [FC100 construction](ARTIFACTS.md#fc100-construction).
 
 ## FC100 · Continuous revision (C10)
 
-Each method receives ten updates per scenario under a 1,024-token budget. Trajectory completion rate (TCR) counts scenarios with an output at every update. Availability and both accuracy measures use all 1,000 scheduled steps, including blocked steps. All targets are feasible.
+FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Trajectory completion rate (TCR) is the percentage of scenarios with a terminated, nonempty response at every update. An incorrect response, including INFEASIBLE, counts toward completion. Availability and both accuracy measures use all 1,000 scheduled steps, including blocked steps.
 
 | Checkpoint | Method | TCR | Available steps | Native accuracy | Semantic accuracy | False INFEASIBLE |
 |---|---|---:|---:|---:|---:|---:|
@@ -20,11 +20,11 @@ Each method receives ten updates per scenario under a 1,024-token budget. Trajec
 | Joint E1 | Reencode | 82% | 90.5% | 38.4% | 9.4% | 48 |
 | Joint E1 | Bounded PiP | 0% | 67.2% | 17.2% | 6.6% | 339 |
 
-Reader E1 completed 99 trajectories with contextual K/V and 90 with the Reencode ablation. Reencode passed 32 more Native checks and two more Semantic checks. Completion measures continuity independently of plan validity.
+With Reader E1, contextual K/V completed nine more trajectories than Reencode. Reencode passed 32 more Native checks and two more Semantic checks across the 1,000 updates.
 
 ## FC100 · Recovery (R3)
 
-Each update resumes from saved state in a fresh process. TCR requires outputs at all three updates. Step metrics use all 300 scheduled updates per row.
+Each update resumes from saved state in a fresh process. TCR uses the same completion rule over three updates. Step metrics use all 300 scheduled updates per row.
 
 | Checkpoint | Method | TCR | Available steps | Native accuracy | Semantic accuracy | False INFEASIBLE |
 |---|---|---:|---:|---:|---:|---:|
@@ -39,7 +39,7 @@ Each update resumes from saved state in a fresh process. TCR requires outputs at
 | Joint E1 | Bounded PiP | 100% | 100.0% | 34.7% | 19.0% | 153 |
 
 
-## Train and evaluate in one command
+## Train and evaluate Reader E1
 
 Download the [training data](https://github.com/tungooxx/PlanCarry-Reproducibility/releases/tag/pipeline-v2) with authenticated GitHub CLI access. The [FC100 generator](dataset/fc100.py) uses the original tasks and update schedules included in this repository. No evaluation archive is required.
 
@@ -58,7 +58,7 @@ python pipeline.py
 
 Use a new work directory for every run. To validate inputs on CPU without launching training, append `--check-only /path/to/tokenizer.json` and use a separate directory. Run `python -m unittest` for the checkpoint handoff and metric tests.
 
-## Replay archived predictions on CPU
+## Replay archived Reader E1 predictions on CPU
 
 From the repository root with Python 3.11 and authenticated GitHub CLI access to the [Reader E1 release](https://github.com/tungooxx/PlanCarry-Reproducibility/releases/tag/reader-e1-v1), run
 
@@ -70,11 +70,11 @@ python -m unittest
 python report.py
 ```
 
-Replay writes 3,900 records to `replay/scores.json` including 900 recovery records. Each printed C10 tuple gives policy, available steps, Native passes, Semantic passes and false infeasibility reports. PLAN, REENCODE and BOUNDED follow the Reader E1 row order. The other diagnostics use archived flags.
+Replay writes 3,900 records to `replay/scores.json` including 900 recovery records. Each printed C10 tuple gives policy, available steps, Native passes, Semantic passes and false infeasibility reports. PLAN, REENCODE and BOUNDED follow the Reader E1 row order. Run `python fc_tables.py` to render the Reader, Writer and Joint tables from [per-scenario flags](results/fc100.csv). [Additional Reader diagnostics](RESULTS.md) use archived flags.
 
 ## Repository design
 
 - [THUDM LongBench](https://github.com/THUDM/LongBench) inspired separating prediction artifacts from table generation.
 - [EleutherAI Language Model Evaluation Harness](https://github.com/EleutherAI/lm-evaluation-harness) inspired keeping sample-level records available for later audits.
 
-These are organizational references. The scripts here were written for PlanCarry.
+The [Native evaluator](scoring/native.py) includes Google LLC code under the [Apache 2.0 license](scoring/LICENSE-native.txt).
