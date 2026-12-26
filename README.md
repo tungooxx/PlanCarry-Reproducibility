@@ -2,7 +2,7 @@
 
 PlanCarry retains selected contextual keys and values across successive plan revisions. We evaluate how often the model can continue responding within a fixed context budget and how often its schedules satisfy the updated constraints.
 
-The tables summarize archived evaluations of Reader, Writer and Joint at epoch 1 on the same 100 NaturalPlan scenarios. See the [evaluation protocol](PROTOCOL.md) and [FC100 construction](ARTIFACTS.md#fc100-construction).
+The full FC100 tables summarize archived evaluations of Reader, Writer and Joint at epoch 1 on the same 100 NaturalPlan scenarios. See the [evaluation protocol](PROTOCOL.md) and [FC100 construction](ARTIFACTS.md#fc100-construction).
 
 ## FC100 · Continuous revision (C10)
 
@@ -21,6 +21,21 @@ FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Tr
 | Joint E1 | Bounded PiP | 0% | 67.2% | 17.2% | 6.6% | 339 |
 
 With Reader E1, contextual K/V completed nine more trajectories than Reencode. Reencode passed 32 more Native checks and two more Semantic checks across the 1,000 updates.
+
+## Base vs. PlanCarry · Matched C10 comparison
+
+Base is frozen Qwen2.5-7B-Instruct without a trained adapter or reader. All rows use the same contextual K/V retention policy and 1,024-token budget. Base predictions cover 24 of the 100 FC100 scenarios, so this comparison uses only those same 24 scenarios for every checkpoint.
+
+| Checkpoint | TCR | Available steps | Native accuracy | Semantic accuracy | False INFEASIBLE |
+|---|---:|---:|---:|---:|---:|
+| Base | 19/24 (79.2%) | 201/240 | 22.1% | 7.9% | 34 |
+| Reader E1 | 24/24 (100.0%) | 240/240 | 27.5% | 16.7% | 5 |
+| Writer E1 | 24/24 (100.0%) | 240/240 | 33.3% | 13.8% | 2 |
+| Joint E1 | 24/24 (100.0%) | 240/240 | 33.3% | 13.8% | 2 |
+
+Reader E1 completed five more trajectories than Base and passed 40 of 240 Semantic checks versus 19 for Base. This comparison measures the effect of changing checkpoints with the retention policy held fixed.
+
+[Per-step scores](results/base_matched.csv) · [Table generation](base_table.py)
 
 ## FC100 · Recovery (R3)
 
