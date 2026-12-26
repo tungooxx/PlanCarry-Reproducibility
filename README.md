@@ -51,7 +51,7 @@ python pipeline.py
 ```
 
 1. Build FC100 and verify the model inputs and scoring oracle separately. Inspect `work/fc/manifest.json`.
-2. Train Qwen2.5-7B-Instruct through S1 epoch 6.
+2. Train the S1 adapter on Qwen2.5-7B-Instruct using the default schedule.
 3. Use that adapter to generate all 617 teacher targets and initialize the R3 student.
 4. Train the first R3 epoch (78 optimizer steps) and verify the adapter and reader against the new checkpoint.
 5. Evaluate all three methods on FC100, then score predictions. Inspect `work/lineage.json`, `work/scores.json` and `work/metrics.json`.
