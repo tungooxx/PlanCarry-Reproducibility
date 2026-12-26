@@ -18,11 +18,11 @@ def tables():
             assert groups['Reader','C',labels[method]][case]==bits
     for phase,n in [('C',10),('R',3)]:
         if phase=='C':
-            yield '## FC100 · Continuous revision (C10)'
+            yield '## FC100 · Continuous revision (C10) — 100 scenarios · 1,000 steps per row'
             yield ''
             yield 'FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Trajectory completion rate (TCR) is the percentage of scenarios with a terminated, nonempty response at every update. An incorrect response, including INFEASIBLE, counts toward completion. Availability and both accuracy measures use all 1,000 scheduled steps, including blocked steps.'
         else:
-            yield '## FC100 · Recovery (R3)'
+            yield '## FC100 · Recovery (R3) — 100 scenarios · 300 steps per row'
             yield ''
             yield 'Each update resumes from saved state in a fresh process. TCR uses the same completion rule over three updates. Step metrics use all 300 scheduled updates per row.'
         yield ''

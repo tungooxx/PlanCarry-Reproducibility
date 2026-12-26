@@ -28,4 +28,5 @@ def table():
         yield f'| {label} | {complete}/24 ({complete/24:.1%}) | {ok}/240 | {native/240:.1%} | {semantic/240:.1%} | {fi} |'
 
 if __name__=='__main__':
+    print("## Base vs. PlanCarry · Matched C10 comparison — 24 shared scenarios · 240 steps per row\n")
     print('\n'.join(table()))

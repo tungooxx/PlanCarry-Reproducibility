@@ -4,7 +4,9 @@ PlanCarry retains selected contextual keys and values across successive plan rev
 
 The full FC100 tables summarize archived evaluations of Reader, Writer and Joint at epoch 1 on the same 100 NaturalPlan scenarios. See the [evaluation protocol](PROTOCOL.md) and [FC100 construction](ARTIFACTS.md#fc100-construction).
 
-## FC100 · Continuous revision (C10)
+<a id="fc100--continuous-revision-c10"></a>
+
+## FC100 · Continuous revision (C10) — 100 scenarios · 1,000 steps per row
 
 FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Trajectory completion rate (TCR) is the percentage of scenarios with a terminated, nonempty response at every update. An incorrect response, including INFEASIBLE, counts toward completion. Availability and both accuracy measures use all 1,000 scheduled steps, including blocked steps.
 
@@ -22,7 +24,9 @@ FC100 schedules ten feasible updates per scenario under a 1,024-token budget. Tr
 
 With Reader E1, contextual K/V completed nine more trajectories than Reencode. Reencode passed 32 more Native checks and two more Semantic checks across the 1,000 updates.
 
-## Base vs. PlanCarry · Matched C10 comparison
+<a id="base-vs-plancarry--matched-c10-comparison"></a>
+
+## Base vs. PlanCarry · Matched C10 comparison — 24 shared scenarios · 240 steps per row
 
 Base is frozen Qwen2.5-7B-Instruct without a trained adapter or reader. All rows use the same contextual K/V retention policy and 1,024-token budget. Base predictions cover 24 of the 100 FC100 scenarios, so this comparison uses only those same 24 scenarios for every checkpoint.
 
@@ -37,7 +41,9 @@ Reader E1 completed five more trajectories than Base and passed 40 of 240 Semant
 
 [Per-step scores](results/base_matched.csv) · [Table generation](base_table.py)
 
-## FC100 · Recovery (R3)
+<a id="fc100--recovery-r3"></a>
+
+## FC100 · Recovery (R3) — 100 scenarios · 300 steps per row
 
 Each update resumes from saved state in a fresh process. TCR uses the same completion rule over three updates. Step metrics use all 300 scheduled updates per row.
 
