@@ -14,25 +14,26 @@ A dash means no result for this run. TCR requires outputs at all ten updates per
 
 ## Train and evaluate in one command
 
-Download the [training data](https://github.com/tungooxx/PlanCarry-Reproducibility/releases/tag/pipeline-v2) with authenticated GitHub CLI access. Supply the intended FC100 archive explicitly. The [input format](ARTIFACTS.md) keeps the scoring oracle separate.
+Download the [training data](https://github.com/tungooxx/PlanCarry-Reproducibility/releases/tag/pipeline-v2) with authenticated GitHub CLI access. The [FC100 generator](dataset/fc100.py) uses the original tasks and update schedules included in this repository. No evaluation archive is required.
 
 ```bash
 gh release download pipeline-v2 -D assets -p pipeline-data.zip
 # From a writable checkout on two Kaggle T4 GPUs
 python -m pip install -r requirements.txt
-python pipeline.py --fc /path/to/FC100.zip --work work
+python pipeline.py
 ```
 
-1. Train Qwen2.5-7B-Instruct through S1 epoch 6.
-2. Use that adapter to generate all 617 teacher targets and initialize the R3 student.
-3. Train the first R3 epoch (78 optimizer steps) and verify the adapter and reader against the new checkpoint.
-4. Evaluate all three methods on FC100, then score predictions. Inspect `work/lineage.json`, `work/scores.json` and `work/metrics.json`.
+1. Build FC100 and verify the model inputs and scoring oracle separately. Inspect `work/fc/manifest.json`.
+2. Train Qwen2.5-7B-Instruct through S1 epoch 6.
+3. Use that adapter to generate all 617 teacher targets and initialize the R3 student.
+4. Train the first R3 epoch (78 optimizer steps) and verify the adapter and reader against the new checkpoint.
+5. Evaluate all three methods on FC100, then score predictions. Inspect `work/lineage.json`, `work/scores.json` and `work/metrics.json`.
 
 Use a new work directory for every run. To validate inputs on CPU without launching training, append `--check-only /path/to/tokenizer.json` and use a separate directory. Run `python -m unittest` for the checkpoint handoff and metric tests.
 
 ## Historical replay
 
-[Archived results](RESULTS.md) and [protocol](PROTOCOL.md) refer to the previous checkpoint and cohort. The old release also supplies a sample FC100 archive for input validation.
+[Archived results](RESULTS.md) and [protocol](PROTOCOL.md) refer to the archived run. The fresh pipeline regenerates the same FC100 benchmark and leaves the new results blank until evaluation.
 
 ## Replay archived predictions on CPU
 

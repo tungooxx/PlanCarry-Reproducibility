@@ -2,7 +2,15 @@
 
 Use pipeline.py with pipeline-data.zip from pipeline-v2. The package contains encoded train and validation data for both stages, S1 data statistics, the KD schedule and state probes. It contains no trained parameters or teacher predictions. Its digest is pinned in pipeline-data.sha256. The pipeline starts at S1 training from prepared examples.
 
-Supply FC100.zip with model/events.json, model/public.sha256 and scorer/oracle.json. The generator reconstructs public inputs from the event recipe with the pinned tokenizer. The expected digest covers the canonical public JSON. Use 100 unique cases with ten feasible updates each and 50 cases per GPU. The evaluator never receives the oracle. The FC archive digest is recorded for each run. To test the schema with historical data, use `gh release download reader-e1-v1 -D assets -p FC100.zip`.
+## FC100 construction
+
+[Source data](dataset/source.json) contains the original NaturalPlan meeting tasks, initial facts, pre-repair field changes and prompt templates. The cohort and device fields preserve the metadata used by the archived evaluator. All 100 tasks form one benchmark. Neither the repaired states nor their answers are supplied to the generator.
+
+The generator reconstructs the original trajectory before repair. It reverses the initial opening shift in six cases. For each of 73 infeasible scored updates, it selects a feasible intermediate value and adjusts the following delta to recover the original next state. The ranking prefers small changes, preserves directions where possible and breaks ties deterministically. All 927 originally feasible scored states are retained. The initial event and subsequent changes are rendered from consecutive states.
+
+The repair ranking comes from the Research OS feasible builder dated 2026-12-21. The later 100-case audit manifest and Reader E1 runtime establish the final protocol. The prompts keep the original INFEASIBLE option. [Source digests](dataset/provenance.json) identify the archived inputs. The generator verifies canonical SHA-256 digests for both the public token IDs and the separate oracle before training. Only public.json is copied to the evaluator.
+
+## Training handoff
 
 fresh_kd.py sets the parent from the newly trained S1 checkpoint and limits the student loop to epoch one. The original batch schedule remains intact. Teacher preparation and training use the same code and parent. The evaluator checks the new adapter, reader, parent and manifest against the exported run metadata. The archived reproduce.py commands remain separate.
 

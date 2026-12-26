@@ -17,8 +17,8 @@ FILES = {'adapter_model.safetensors':'weights_sha', 'adapter_config.json':'confi
 def write(path, data):
     path.write_text(json.dumps(data, indent=2))
 
-def setup(work, assets, tokenizer, fc):
-    from dataset.generate import build
+def setup(work, assets, tokenizer):
+    from dataset.fc100 import generate
     data = assets/'pipeline-data.zip'
     assert sha(data) == (ROOT/'pipeline-data.sha256').read_text().strip()
     tr = work/'training'
@@ -32,11 +32,8 @@ def setup(work, assets, tokenizer, fc):
     for name, digest in read(tr/'source_hashes.json').items():
         assert sha(tr/name) == digest, name
     shutil.copyfile(ROOT/'fresh_kd.py', tr/'fresh_kd.py')
-    with zipfile.ZipFile(fc) as z:
-        for name in ['model/events.json','model/public.sha256','scorer/oracle.json']:
-            z.extract(name, work/'fc')
+    audit = generate(work/'fc',tokenizer)
     model = work/'fc/model'
-    build(model, tokenizer)
     public = read(model/'public.json')
     gold = read(work/'fc/scorer/oracle.json')
     assert len(gold) == len(public) == 100 and {v['case'] for v in gold} == set(public)
@@ -47,7 +44,7 @@ def setup(work, assets, tokenizer, fc):
         for event, step in zip(row['steps'],public[row['case']]['steps']):
             assert event['feasible'] and event['observation'] == step['observation']
     shutil.copyfile(model/'public.json', work/'eval/public.json')
-    write(work/'inputs.json',dict(fc=sha(fc),public=sha(model/'public.json'),
+    write(work/'inputs.json',dict(fc=audit,public=sha(model/'public.json'),
           tokenizer=sha(tokenizer),training=sha(data)))
 
 def transfer(src, dest, meta):
@@ -129,7 +126,6 @@ if __name__ == '__main__':
         raise RuntimeError('Assertions required')
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--assets',type=Path,default=Path('assets'))
-    p.add_argument('--fc',type=Path,required=True)
     p.add_argument('--work',type=Path,default=Path('work'))
     p.add_argument('--check-only',type=Path,metavar='TOKENIZER_JSON')
     a = p.parse_args()
@@ -140,6 +136,6 @@ if __name__ == '__main__':
         from huggingface_hub import snapshot_download
         tokenizer = Path(snapshot_download(REPO,revision=REV,
                          allow_patterns=['*.json','*.safetensors','*.txt','*.model']))/'tokenizer.json'
-    setup(a.work.resolve(),a.assets,tokenizer,a.fc)
+    setup(a.work.resolve(),a.assets,tokenizer)
     if a.check_only is None:
         chain(a.work.resolve(),launch)
