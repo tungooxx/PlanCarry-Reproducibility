@@ -174,6 +174,8 @@ python report.py
 
 Replay writes 3,900 records to `replay/scores.json` including 900 recovery records. Each printed C10 tuple gives policy, available steps, Native passes, Semantic passes and false infeasibility reports. PLAN, REENCODE and BOUNDED follow the Reader E1 row order. Run `python fc_tables.py` to render the Reader, Writer and Joint tables from [per-scenario flags](results/fc100.csv). [Additional Reader diagnostics](RESULTS.md) use archived flags.
 
+Run `python reader_audit.py` to reproduce [Reader KD E1 transitions, gold interventions and paired uncertainty](READER_AUDIT.md) from archived scenario summaries on CPU.
+
 ## Repository design
 
 - [THUDM LongBench](https://github.com/THUDM/LongBench) inspired separating prediction artifacts from table generation.
